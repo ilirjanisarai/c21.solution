@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AGJENSIA · Intranet</title>
+
+<!-- Favicon (vendos logon tënde) -->
+<link rel="icon" type="image/png" href="logo-agjensia.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+  :root{
+    /* Paleta në stil Century 21 */
+    --brand:#C4A676;
+    --brand-2:#8C6A32;
+    --accent:#E3CFA0;
+    --text:#111827;
+    --muted:#6b7280;
+    --line:#e6e7eb;
+    --line-2:#dfe3ea;
+    --surface:#ffffff;
+    --surface-2:#f9fafb;
+    --bg:linear-gradient(160deg,#f7f7f8 0%,#f4f1eb 40%,#f8fafc 100%);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.18);
+    --shadow:0 14px 36px rgba(15,23,42,.10);
+    --blur:10px;
+    --radius:16px;
+    --pill:999px;
+    --speed:.18s;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --text:#f9fafb;
+      --muted:#a7b1c2;
+      --surface:#0b0c0f;
+      --surface-2:#050608;
+      --line:#191b22;
+      --line-2:#232533;
+      --bg:
+        radial-gradient(1200px 600px at -10% -10%, rgba(196,166,118,.20), transparent 60%),
+        linear-gradient(160deg,#020304 0%,#050609 40%,#050509 100%);
+      --shadow-lg:0 28px 60px rgba(0,0,0,.60);
+      --shadow:0 18px 38px rgba(0,0,0,.45);
+      --blur:8px;
+    }
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+    color:var(--text);
+    background:var(--bg);
+  }
+
+  /* Header – glass hero */
+  header.appbar{
+    position:sticky; top:0; z-index:60;
+    backdrop-filter:saturate(1.1) blur(var(--blur));
+    background:linear-gradient(120deg,rgba(0,0,0,.90),rgba(32,32,32,.88));
+    color:#fff;
+    border-bottom:1px solid rgba(255,255,255,.10);
+  }
+  .appbar-inner{
+    display:flex; align-items:center; gap:16px;
+    padding:14px 18px; max-width:1200px; margin:0 auto;
+  }
+  .brand{display:flex; align-items:center; gap:14px; cursor:pointer; position:relative}
+  .brand img{
+    height:36px; width:auto;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));
+    border-radius:8px;
+  }
+  .brand-title h1{font-size:18px; margin:0; letter-spacing:.2px; font-weight:800}
+  .brand-title .tagline{font-size:12px; opacity:.9}
+  .shine{
+    position:absolute; inset:-8px; pointer-events:none; border-radius:14px;
+    background:linear-gradient(110deg,transparent 0%,rgba(255,255,255,.18) 40%,transparent 70%);
+    transform:translateX(-120%); animation:shine 7s ease-in-out infinite;
+  }
+  @keyframes shine{
+    0%{transform:translateX(-120%)} 60%,100%{transform:translateX(120%)}
+  }
+  .spacer{flex:1}
+  .header-pills{display:flex; gap:10px; flex-wrap:wrap}
+  .pill{
+    display:inline-flex; align-items:center; gap:8px; padding:8px 12px;
+    border-radius:var(--pill);
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.06);
+    color:#fff; font-weight:800; text-decoration:none;
+    transform:translateY(0);
+    transition:transform var(--speed), filter var(--speed), background var(--speed);
+  }
+  .pill i{color:var(--brand)}
+  .pill:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.05);
+    background:rgba(255,255,255,.12);
+  }
+  .toggle{display:none}
+
+  /* Layout shell */
+  .layout{
+    display:grid; grid-template-columns:320px 1fr;
+    min-height:calc(100vh - 86px);
+    max-width:1200px; margin:0 auto; width:100%;
+  }
+  aside.sidebar{
+    position:sticky; top:76px;
+    height:calc(100vh - 76px); overflow:auto;
+    padding:16px;
+    background:linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,.25));
+    backdrop-filter:blur(var(--blur));
+    border-right:1px solid var(--line);
+  }
+  main.content{padding:28px; min-height:calc(100vh - 76px)}
+
+  /* Sidebar groups – cards */
+  .group{
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--surface);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    margin-bottom:14px;
+  }
+  .group summary{
+    list-style:none; cursor:pointer; user-select:none; position:relative;
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px; font-weight:800;
+    border-bottom:1px solid var(--line-2);
+    background:linear-gradient(180deg,rgba(0,0,0,.03),transparent);
+    transition:filter var(--speed), transform var(--speed);
+  }
+  .group summary::-webkit-details-marker{display:none}
+  .group summary:hover{filter:brightness(1.03)}
+  .group summary i{color:var(--brand)}
+  .group summary::after{
+    content:""; position:absolute; right:14px; top:50%; width:10px; height:10px;
+    border-right:2px solid #aeb5c2; border-bottom:2px solid #aeb5c2;
+    transform:translateY(-50%) rotate(0deg); transition:transform .25s;
+  }
+  .group[open] summary::after{ transform:translateY(-50%) rotate(45deg); }
+  .menu{padding:12px; display:grid; gap:10px}
+  .menu button{
+    width:100%; text-align:left; padding:12px 14px;
+    border-radius:12px; border:1px solid var(--line);
+    background:var(--surface-2); color:var(--text);
+    font-weight:800; cursor:pointer;
+    transition:transform var(--speed), box-shadow var(--speed),
+               background var(--speed), color var(--speed), border-color var(--speed);
+  }
+  .menu button:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--shadow);
+    border-color:var(--brand);
+  }
+  .menu button.active{
+    background:#111827;
+    color:#F9FAFB;
+    border-color:#000;
+  }
+  .refresh-btn{
+    margin-top:10px; width:100%;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:12px; border-radius:12px; border:1px solid var(--line);
+    background:linear-gradient(180deg,#000, #222);
+    color:#F5F5F5; font-weight:800; cursor:pointer;
+    box-shadow:var(--shadow-lg);
+    transition:transform var(--speed), filter var(--speed);
+  }
+  .refresh-btn i{color:var(--brand)}
+  .refresh-btn:hover{transform:translateY(-2px); filter:brightness(1.05)}
+
+  /* Home hero & cards */
+  .portal{max-width:1000px; margin:auto}
+  .hero{
+    background:
+      radial-gradient(900px 360px at -10% -30%, rgba(196,166,118,.18), transparent 60%),
+      linear-gradient(135deg, rgba(196,166,118,.12), rgba(196,166,118,0)),
+      var(--surface);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:20px;
+    box-shadow:var(--shadow-lg);
+  }
+  .hero h2{margin:0 0 6px 0; color:#000; font-weight:800}
+  .hero p{margin:0; color:var(--muted)}
+
+  .quick{margin-top:16px; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px}
+  .qcard{
+    border:1px solid var(--line);
+    border-radius:16px; padding:14px;
+    background:var(--surface);
+    box-shadow:var(--shadow);
+    border-left:6px solid var(--brand);
+  }
+  .qcard a{color:#000; font-weight:800; text-decoration:none}
+  .qcard a:hover{text-decoration:underline}
+
+  /* Search */
+  .search-wrap{margin-top:18px; display:grid; gap:10px}
+  .search-bar{display:flex; gap:10px}
+  .search-bar input{
+    flex:1; padding:12px 14px;
+    border:1px solid var(--line); border-radius:12px;
+    font-weight:700; background:var(--surface);
+  }
+  .search-bar button{
+    padding:12px 14px; border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    font-weight:800; cursor:pointer;
+  }
+  .search-bar button:hover{
+    border-color:var(--brand);
+    background:var(--surface-2);
+  }
+  .results{display:grid; gap:12px}
+  .result{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    box-shadow:var(--shadow);
+  }
+  .hl{background:#fef3c7; padding:0 3px; border-radius:4px}
+
+  /* Updates & modal */
+  .updates-grid{
+    margin-top:12px;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px
+  }
+  .update-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+    box-shadow:var(--shadow);
+  }
+  .tag{
+    display:inline-block; padding:3px 8px;
+    border-radius:999px; font-size:12px;
+    border:1px solid var(--line);
+    margin-right:6px; background:#fef3c7;
+    color:#92400e;
+  }
+  .update-actions{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
+  .update-actions button{
+    border:1px solid var(--line);
+    background:var(--surface-2);
+    border-radius:10px;
+    padding:8px 10px;
+    cursor:pointer;
+    font-weight:800;
+  }
+
+  /* Viewer djathtas */
+  .viewer{
+    position:relative;
+    height:75vh;
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+    background:var(--surface);
+    box-shadow:var(--shadow-lg);
+  }
+  .viewer iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+  .loader{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    background:rgba(255,255,255,.7);
+    backdrop-filter:blur(6px);
+    font-weight:800;
+  }
+  .dot{
+    width:8px; height:8px; border-radius:999px;
+    background:var(--brand);
+    animation:bounce .9s infinite alternate;
+  }
+  .dot:nth-child(2){animation-delay:.15s}
+  .dot:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{to{transform:translateY(-6px); opacity:.7}}
+
+  /* New Lead form – për lead klientësh */
+  .calc{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    padding:16px;
+  }
+  .calc input,.calc select,.calc textarea{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px;
+    font-weight:700;
+    background:var(--surface-2);
+    width:100%;
+  }
+  .calc .btn{margin-top:8px}
+
+  /* Modal (News viewer) */
+  .modal{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,.55);
+    display:none;
+    align-items:center; justify-content:center;
+    padding:18px; z-index:100
+  }
+  .modal .panel{
+    background:var(--surface);
+    max-width:860px; width:100%;
+    border-radius:18px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-lg);
+    padding:18px
+  }
+  .modal .panel h3{margin-top:0}
+  .modal .close{float:right; cursor:pointer; font-weight:800}
+  .news-meta{
+    font-size:12px; color:var(--muted);
+    display:flex; gap:8px; flex-wrap:wrap
+  }
+
+  /* Breakpoints */
+  @media (max-width: 1140px){
+    .appbar-inner{padding:12px 14px}
+    .brand img{height:34px}
+    .toggle{
+      display:inline-flex; margin-left:8px;
+      align-items:center; gap:8px;
+      border:1px solid rgba(255,255,255,.2);
+      background:rgba(255,255,255,.08);
+      color:#fff; padding:8px 12px;
+      border-radius:12px; font-weight:800;
+      cursor:pointer
+    }
+    .layout{grid-template-columns:1fr}
+    aside.sidebar{
+      position:fixed; top:76px; left:0; right:0;
+      height:auto; max-height:72vh;
+      transform:translateY(-120%);
+      transition:transform .22s ease;
+      border-right:none; border-bottom:1px solid var(--line);
+    }
+    aside.sidebar.open{transform:translateY(0%)}
+    main.content{padding:18px}
+    .viewer{height:70vh}
+  }
+  @media (max-width: 640px){
+    .brand-title h1{font-size:16px}
+    .brand-title .tagline{display:none}
+    .header-pills{display:none}
+    .hero{padding:16px}
+    .quick{grid-template-columns:1fr}
+    .updates-grid{grid-template-columns:1fr}
+    .viewer{height:65vh}
+    .modal .panel{padding:14px; border-radius:14px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="brand" onclick="resetToMain()" title="Kthehu në faqen kryesore">
+      <!-- Ndërro src me logon e agjencisë -->
+      <img src="logo-agjensia.png" alt="Agjensia Imobiliare" onerror="this.style.display='none'">
+      <div class="brand-title">
+        <h1>AGJENSIA · Intranet</h1>
+        <div class="tagline">Qendra e brendshme për agjentët e zyrës</div>
+      </div>
+      <div class="shine"></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="header-pills">
+      <a class="pill" href="https://shembull-agjensia.al" target="_blank">
+        <i class="fa-solid fa-globe"></i> Website
+      </a>
+      <a class="pill" href="mailto:info@shembull-agjensia.al">
+        <i class="fa-solid fa-envelope"></i> info@shembull-agjensia.al
+      </a>
+      <a class="pill" href="tel:+35500000000">
+        <i class="fa-solid fa-phone"></i> Kontakto zyrën
+      </a>
+    </div>
+    <button class="toggle" aria-expanded="false" aria-controls="sidebar" onclick="toggleSidebar(this)">
+      <i class="fa-solid fa-bars"></i> Menu
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar" aria-label="Navigimi anësor">
+
+    <!-- Grupi 1: Kreu / Dashboard -->
+    <details class="group" open>
+      <summary><i class="fa-solid fa-house"></i> Kreu & Dashboard</summary>
+      <div class="menu">
+        <button onclick="goHome(this)">Dashboard & Quick Links</button>
+        <button onclick="scrollToSection('search')">Kërko (dokumente & procese)</button>
+        <button onclick="scrollToSection('updates')">Updates & Njoftime</button>
+        <button onclick="scrollToSection('new-lead')">New Lead (Klient i ri)</button>
+      </div>
+    </details>
+
+    <!-- Grupi 2: Prona -->
+    <details class="group">
+      <summary><i class="fa-solid fa-building"></i> Prona</summary>
+      <div class="menu">
+        <button onclick="loadPage(this,'prona-lista.html')">Lista e Pronave</button>
+        <button onclick="loadPage(this,'prona-aktive.html')">Prona aktive</button>
+        <button onclick="loadPage(this,'prona-shitura.html')">Prona të shitura</button>
+        <button onclick="loadPage(this,'prona-qira.html')">Prona me qira</button>
+      </div>
+    </details>
+
+    <!-- Grupi 3: Klientë & Lead-e -->
+    <details class="group">
+      <summary><i class="fa-solid fa-user-group"></i> Klientë & Lead-e</summary>
+      <div class="menu">
+        <button onclick="loadPage(this,'lead-lista.html')">Lead-e & pipeline</button>
+        <button onclick="scrollToSection('new-lead')">Regjistro lead të ri</button>
+        <button onclick="loadPage(this,'kliente-aktiv.html')">Klientë aktivë</button>
+      </div>
+    </details>
+
+    <!-- Grupi 4: Agjentë & Training -->
+    <details class="group">
+      <summary><i class="fa-solid fa-graduation-cap"></i> Akademia e Agjentëve</summary>
+      <div class="menu">
+        <button onclick="loadPage(this,'manuali-agjentit.pdf')">Manuali i Agjentit (PDF)</button>
+        <button onclick="loadPage(this,'trajnime-baze.html')">Trajnime bazë</button>
+        <button onclick="loadPage(this,'trajnime-shitje.html')">Shitje & Negocim</button>
+        <button onclick="loadPage(this,'trajnime-ligjore.html')">Ligjore & Dokumentacion</button>
+      </div>
+    </details>
+
+    <!-- Grupi 5: Raporte -->
+    <details class="group">
+      <summary><i class="fa-solid fa-chart-line"></i> Raporte & Performancë</summary>
+      <div class="menu">
+        <button onclick="loadPage(this,'raporte-agjente.html')">Performanca e agjentëve</button>
+        <button onclick="loadPage(this,'raporte-shitje.html')">Raportet e shitjeve</button>
+        <button onclick="loadPage(this,'raporte-qira.html')">Raportet e qirave</button>
+      </div>
+    </details>
+
+    <button class="refresh-btn" onclick="resetToMain()">
+      <i class="fa-solid fa-rotate"></i> Kthehu në Dashboard
+    </button>
+  </aside>
+
+  <!-- Content -->
+  <main class="content" id="content">
+    <div class="portal" id="home">
+      <section class="hero" role="region" aria-label="Mirë se vini">
+        <h2>Mirë se vini në Intranetin e Agjencisë Imobiliare</h2>
+        <p class="muted">
+          Këtu menaxhoni <strong>pronat</strong>, <strong>klientët</strong>, 
+          <strong>lead-et</strong>, <strong>performancën e agjentëve</strong> dhe
+          aksesoni <strong>Akademinë e Agjentëve</strong>.
+        </p>
+      </section>
+
+      <!-- Quick links -->
+      <section class="quick" aria-label="Lidhje të shpejta">
+        <div class="qcard">
+          <a href="#" onclick="loadPage(null,'prona-lista.html')">
+            Lista e plotë e pronave
+          </a>
+        </div>
+        <div class="qcard">
+          <a href="#" onclick="scrollToSection('new-lead')">
+            Regjistro lead të ri (klient)
+          </a>
+        </div>
+        <div class="qcard">
+          <a href="#" onclick="loadPage(null,'manuali-agjentit.pdf')">
+            Manuali i Agjentit (PDF)
+          </a>
+        </div>
+        <div class="qcard">
+          <a href="#" onclick="loadPage(null,'trajnime-baze.html')">
+            Akademia e Agjentëve – Trajnime bazë
+          </a>
+        </div>
+      </section>
+
+      <!-- Search -->
+      <section id="search" class="search-wrap" aria-label="Kërko">
+        <div class="search-bar">
+          <input id="q" type="search" placeholder="Kërko (p.sh. 'kontratë', 'mandat', 'manual', 'training')">
+          <button onclick="runSearch()">Kërko</button>
+        </div>
+        <div id="search-stats" class="muted"></div>
+        <div id="results" class="results"></div>
+      </section>
+
+      <!-- Updates & Njoftime -->
+      <section id="updates" aria-label="Updates & Njoftime" style="margin-top:18px">
+        <h3 style="margin:0 0 8px 0;">Updates & Njoftime</h3>
+        <div id="updates-wrap" class="updates-grid"></div>
+        <div id="updates-empty" class="muted" style="display:none;margin-top:8px">
+          S’ka lajme akoma. Njoftimet e brendshme të agjencisë do të shfaqen këtu.
+        </div>
+      </section>
+
+      <!-- NEW LEAD — Formular për klient të ri -->
+      <section id="new-lead" style="margin-top:18px">
+        <h3 style="margin:0 0 8px 0;">New Lead (Klient i ri)</h3>
+        <form id="leadForm" class="calc" onsubmit="return sendLeadEmail(event)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <input id="le_name" placeholder="Emri i klientit" required>
+            <input id="le_phone" placeholder="Numër telefoni" type="tel" required>
+            <input id="le_budget" placeholder="Buxheti (€, opsionale)" type="number" min="0" step="1000">
+            <input id="le_area" placeholder="Zona e preferuar (p.sh. Komuna e Parisit)">
+            <select id="le_type" required>
+              <option value="">— Tip kërkese —</option>
+              <option>Blije</option>
+              <option>Qira</option>
+              <option>Shes pronën</option>
+              <option>Jap me qira pronën</option>
+            </select>
+            <input id="le_email" placeholder="Email (ops.)" type="email">
+            <input id="le_agent" placeholder="Agjenti përgjegjës (ops.)">
+          </div>
+          <textarea id="le_notes" placeholder="Shënime për kërkesën (tipologji, metra katrorë, afate, etj.)"
+            style="margin-top:10px;width:100%;height:90px"></textarea>
+
+          <!-- Honeypot anti-spam -->
+          <input type="text" id="le_hp" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off">
+
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="menu button btn">
+              <i class="fa-solid fa-paper-plane"></i> Ruaj / Dërgo
+            </button>
+            <button type="button" class="menu button btn"
+              onclick="document.getElementById('leadForm').reset()">
+              <i class="fa-solid fa-eraser"></i> Pastro
+            </button>
+          </div>
+          <div id="leadMsg" class="muted" style="margin-top:8px"></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Viewer (djathas) -->
+    <div id="viewer" class="viewer" hidden>
+      <div class="loader" id="loader" aria-live="polite">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span>Po ngarkohet…</span>
+      </div>
+      <iframe id="frame" title="Përmbajtja" src=""></iframe>
+    </div>
+  </main>
+</div>
+
+<!-- Modal viewer për lajmet -->
+<div class="modal" id="newsModal">
+  <div class="panel">
+    <span class="close" onclick="closeNewsModal()">✕</span>
+    <h3 id="nm_title">—</h3>
+    <div class="news-meta" id="nm_meta"></div>
+    <div id="nm_body" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+/* ===== Sidebar & UI ===== */
+function toggleSidebar(btn){
+  const s = document.getElementById('sidebar');
+  const open = !s.classList.contains('open');
+  s.classList.toggle('open', open);
+  if(btn) btn.setAttribute('aria-expanded', String(open));
+}
+function closeAllMenus(){ document.querySelectorAll('aside details').forEach(d=>d.open=false); }
+function setActive(btn){
+  document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+/* ===== Viewer / Router ===== */
+function showViewer(){
+  document.getElementById('home').hidden = true;
+  document.getElementById('viewer').hidden = false;
+}
+function showHome(){
+  document.getElementById('viewer').hidden = true;
+  document.getElementById('home').hidden = false;
+}
+
+function loadPage(btn, url){
+  setActive(btn); showViewer();
+  document.getElementById('sidebar')?.classList.remove('open');
+  const f = document.getElementById('frame');
+  const l = document.getElementById('loader');
+  l.style.display='flex';
+  requestAnimationFrame(()=>{ f.src = url; });
+  f.onload = ()=> l.style.display='none';
+  f.onerror = ()=> l.innerHTML = '<span style="font-weight:800;color:#ef4444">Nuk u ngarkua.</span>';
+  pushRoute({view:'page', url});
+}
+function goHome(btn){ setActive(btn); resetToMain(); }
+function scrollToSection(id){
+  setActive(null); showHome();
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth', block:'start'});
+  pushRoute({view:'home', anchor:id});
+}
+
+let _suppressPush = false;
+function pushRoute(state){
+  if(_suppressPush) return;
+  const hash = state.view==='page'
+    ? '#/page/'+encodeURIComponent(state.url)
+    : state.anchor ? '#/home/'+encodeURIComponent(state.anchor)
+                   : '#/home';
+  history.pushState(state,'',hash);
+}
+function parseHashToState(){
+  const h = location.hash || '';
+  if(h.startsWith('#/page/')) return {view:'page', url:decodeURIComponent(h.slice(7))};
+  if(h.startsWith('#/home/')) return {view:'home', anchor:decodeURIComponent(h.slice(7))};
+  return {view:'home'};
+}
+function applyState(s){
+  if(!s || s.view==='home'){
+    showHome(); setActive(null); closeAllMenus();
+    if(s && s.anchor){ document.getElementById(s.anchor)?.scrollIntoView(); }
+    const f=document.getElementById('frame'); const l=document.getElementById('loader');
+    if(f) f.src=''; if(l) l.style.display='none';
+    return;
+  }
+  if(s.view==='page' && s.url){
+    showViewer();
+    const f=document.getElementById('frame'); const l=document.getElementById('loader');
+    l.style.display='flex';
+    requestAnimationFrame(()=>{ f.src=s.url; });
+    f.onload=()=> l.style.display='none';
+  }
+}
+function initRouter(){
+  const s=parseHashToState();
+  history.replaceState(s,'',location.href);
+  applyState(s);
+  window.addEventListener('popstate', (e)=>{
+    _suppressPush=true;
+    applyState(e.state || parseHashToState());
+    _suppressPush=false;
+  });
+}
+function resetToMain(){
+  setActive(null); showHome(); closeAllMenus();
+  window.scrollTo({top:0, behavior:'smooth'});
+  const f=document.getElementById('frame'); const l=document.getElementById('loader');
+  if(f) f.src=''; if(l) l.style.display='none';
+  pushRoute({view:'home'});
+}
+
+/* ===== Search / Static index ===== */
+/* Këtu vendos faqet reale kur t’i krijosh */
+const PAGES = [
+  {title:'Manuali i Agjentit',    url:'manuali-agjentit.pdf',      updated:'2025-01-10', pdf:true},
+  {title:'Trajnime bazë',         url:'trajnime-baze.html',        updated:'2025-01-12'},
+  {title:'Shitje & Negocim',      url:'trajnime-shitje.html',      updated:'2025-01-15'},
+  {title:'Ligjore & Dokumentacion',url:'trajnime-ligjore.html',    updated:'2025-01-18'},
+  {title:'Lista e Pronave',       url:'prona-lista.html',          updated:'2025-01-20'},
+  {title:'Procedura e Kontratës', url:'procedura-kontrate.pdf',    updated:'2025-01-22', pdf:true},
+  {title:'Mandat për përfaqësim', url:'mandat-perfaqesimi.pdf',    updated:'2025-01-22', pdf:true}
+];
+const INDEX = new Map();
+let indexing = false;
+
+async function buildIndex(){
+  if(indexing || INDEX.size===PAGES.length) return;
+  indexing = true;
+  for(const p of PAGES){
+    try{
+      if(p.pdf){
+        INDEX.set(p.url,{title:p.title,text:'',updated:p.updated,pdf:true});
+        continue;
+      }
+      const res = await fetch(p.url,{cache:'no-store'});
+      const html = await res.text();
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html
+        .replace(/<script[\s\S]*?<\/script>/gi,'')
+        .replace(/<style[\s\S]*?<\/style>/gi,'');
+      const text = (tmp.textContent||'').replace(/\s+/g,' ').trim();
+      INDEX.set(p.url,{title:p.title,text,updated:p.updated,pdf:false});
+    }catch(e){
+      INDEX.set(p.url,{title:p.title,text:'',updated:p.updated,pdf:!!p.pdf});
+    }
+  }
+  indexing=false;
+}
+function highlight(s,q){
+  const r=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  return s.replace(r,m=>`<span class="hl">${m}</span>`);
+}
+function snippet(t,q,len=150){
+  const i=t.toLowerCase().indexOf(q.toLowerCase());
+  if(i===-1) return (t||'').slice(0,len)+(t.length>len?'…':'');
+  const s=Math.max(0,i-Math.floor(len/2));
+  const e=Math.min(t.length,s+len);
+  const sl=t.slice(s,e);
+  return (s>0?'…':'')+highlight(sl,q)+(e<t.length?'…':'');
+}
+let searchDebounce;
+document.getElementById('q').addEventListener('input',()=>{
+  clearTimeout(searchDebounce);
+  searchDebounce=setTimeout(runSearch,200);
+});
+async function runSearch(){
+  const q=document.getElementById('q').value.trim();
+  const stats=document.getElementById('search-stats');
+  const box=document.getElementById('results');
+  if(!q){ stats.textContent=''; box.innerHTML=''; return; }
+  buildIndex();
+  const results=[];
+  for(const p of PAGES){
+    const it = INDEX.get(p.url); if(!it) continue;
+    const hay = (p.title+' '+(it.text||'')).toLowerCase();
+    if(hay.includes(q.toLowerCase())){
+      results.push({
+        title:p.title,url:p.url,updated:p.updated,
+        snippet: it.text ? snippet(it.text,q) : '(PDF)', pdf:!!p.pdf
+      });
+    }
+  }
+  results.sort((a,b)=> b.updated.replace(/-/g,'').localeCompare(a.updated.replace(/-/g,'')));
+  stats.textContent = `${results.length} rezultat(e)`;
+  box.innerHTML = results.map(r=>`
+    <div class="result">
+      <h4>${r.title} ${r.pdf?'<span class="tag">PDF</span>':''}</h4>
+      <div class="muted" style="font-size:12px">Përditësuar: ${r.updated||'-'}</div>
+      <div style="margin-top:6px;color:#374151">${r.snippet}</div>
+      <div style="margin-top:10px">
+        <button class="menu button btn" onclick="loadPage(null,'${r.url}')">Hap</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ===== Updates & Njoftime (LocalStorage) ===== */
+const NEWS_LS_KEY = 'AGJENSIA_NEWSROOM_V1';
+function getNews(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(NEWS_LS_KEY)||'[]');
+    return Array.isArray(arr)? arr:[];
+  }catch{
+    return [];
+  }
+}
+function renderHomeNews(limit=8){
+  const list = getNews().slice()
+    .sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  const wrap = document.getElementById('updates-wrap');
+  const empty = document.getElementById('updates-empty');
+  if(!list.length){
+    wrap.innerHTML='';
+    empty.style.display='block';
+    return;
+  }
+  empty.style.display='none';
+  const items = list.slice(0, limit);
+  wrap.innerHTML = items.map(x=>`
+    <div class="update-card">
+      <div class="muted" style="font-size:12px">${x.date || '-'}</div>
+      ${x.tag ? `<div style="margin:6px 0"><span class="tag">${escapeHtml(x.tag)}</span></div>` : '<div style="height:10px"></div>'}
+      <div style="font-weight:800">${escapeHtml(x.title||'—')}</div>
+      <div style="margin-top:6px;color:#374151">
+        ${escapeHtml((x.summary||'').slice(0,200))}${(x.summary&&x.summary.length>200)?'…':''}
+      </div>
+      <div class="update-actions">
+        <button onclick="openNewsModal('${x.id||''}')">
+          <i class="fa-regular fa-eye"></i> Lexo
+        </button>
+        ${x.link ? `<a class="pill" style="text-decoration:none" href="${escapeAttr(x.link)}" target="_blank" rel="noopener">
+          <i class="fa-solid fa-up-right-from-square"></i> Hap link
+        </a>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+/* ===== Modal Viewer për lajmet ===== */
+function openNewsModal(id){
+  const arr = getNews(); const x = arr.find(i=>i.id===id);
+  if(!x){ alert('Artikulli nuk u gjet.'); return; }
+  document.getElementById('nm_title').textContent = x.title || '—';
+  document.getElementById('nm_meta').innerHTML = `
+    <span>${x.date || '-'}</span>
+    ${x.tag ? `<span class="tag">${escapeHtml(x.tag)}</span>` : ''}
+  `;
+  document.getElementById('nm_body').textContent = x.summary || '';
+  document.getElementById('newsModal').style.display = 'flex';
+}
+function closeNewsModal(){
+  document.getElementById('newsModal').style.display='none';
+}
+
+/* ===== Lead – dërgim (mund ta lidhësh me backend apo Formspree) ===== */
+const FORMSPREE_ACTION = 'https://formspree.io/f/XXXXXXXX'; // ndrysho ose hiqe nëse s'e përdor
+
+async function sendLeadEmail(e){
+  e.preventDefault();
+  const msg = document.getElementById('leadMsg');
+  const hp  = document.getElementById('le_hp').value;
+  if(hp){ return false; } // honeypot
+
+  const v = {
+    name:   document.getElementById('le_name').value.trim(),
+    phone:  document.getElementById('le_phone').value.trim(),
+    budget: document.getElementById('le_budget').value.trim(),
+    area:   document.getElementById('le_area').value.trim(),
+    type:   document.getElementById('le_type').value.trim(),
+    email:  document.getElementById('le_email').value.trim(),
+    agent:  document.getElementById('le_agent').value.trim(),
+    notes:  document.getElementById('le_notes').value.trim()
+  };
+
+  if(!v.name || !v.phone || !v.type){
+    msg.textContent = 'Plotëso të paktën Emrin, Nr telefoni dhe Tipin e kërkesës.';
+    msg.style.color = '#b91c1c';
+    return false;
+  }
+
+  /* Nëse NUK do ta përdorësh Formspree, mund ta komentosh gjithë pjesën poshtë
+     dhe thjesht të bësh reset + mesazh ok. */
+  if(!FORMSPREE_ACTION || FORMSPREE_ACTION.includes('XXXXXXXX')){
+    msg.textContent = 'Lead-i u regjistrua lokalisht (demo). Lidhe me backend sipas nevojës.';
+    msg.style.color = '#166534';
+    document.getElementById('leadForm').reset();
+    return false;
+  }
+
+  const data = new FormData();
+  Object.entries(v).forEach(([k,val])=> data.append(k,val));
+  data.append('_subject','New Lead – Agjensia Imobiliare: '+v.name);
+  if(v.email){ data.append('_replyto', v.email); }
+
+  msg.textContent = 'Duke dërguar…';
+  msg.style.color = '#6b7280';
+
+  try{
+    const res = await fetch(FORMSPREE_ACTION, {
+      method:'POST',
+      body:data,
+      headers:{'Accept':'application/json'}
+    });
+    if(res.ok){
+      document.getElementById('leadForm').reset();
+      msg.textContent = 'Lead-i u dërgua / ruajt me sukses.';
+      msg.style.color = '#166534';
+    }else{
+      msg.textContent = 'Problem gjatë dërgimit. Provo sërish.';
+      msg.style.color = '#b91c1c';
+    }
+  }catch(_){
+    msg.textContent = 'Nuk u lidhëm me shërbimin. Kontrollo rrjetin.';
+    msg.style.color = '#b91c1c';
+  }
+  return false;
+}
+
+/* ===== Helpers ===== */
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, m=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'%22'); }
+
+/* ===== Init ===== */
+document.addEventListener('DOMContentLoaded', ()=>{
+  initRouter();
+  buildIndex();
+  renderHomeNews();
+});
+</script>
+</body>
+</html>
